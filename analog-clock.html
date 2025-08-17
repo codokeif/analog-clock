@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Ice-Blue Neon Analog Clock</title>
+    <style>
+      body {
+        background: #101522;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+      .clock {
+        position: relative;
+        width: 400px;
+        height: 400px;
+        border-radius: 50%;
+        /* background: radial-gradient(
+          circle at 60% 40%,
+          #1e3c72 0%,
+          #2a5298 100%
+        ); */
+        box-shadow: 0 0 60px 20px #00f0ff88, 0 0 0 8px #00eaff44 inset;
+        border: 8px solid #00f0ff;
+        overflow: hidden;
+      }
+      .center-dot {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 24px;
+        height: 24px;
+        background: #00f0ff;
+        border-radius: 50%;
+        box-shadow: 0 0 20px 8px #00f0ff88;
+        z-index: 10;
+      }
+      .hand {
+        position: absolute;
+        bottom: 50%;
+        left: 50%;
+        transform-origin: bottom center;
+        background: #00f0ff;
+        border-radius: 8px;
+        box-shadow: 0 0 20px 4px #00f0ff88;
+      }
+      .hand.hour {
+        width: 12px;
+        height: 100px;
+        background: linear-gradient(180deg, #00f0ff 60%, #1e3c72 100%);
+        z-index: 3;
+      }
+      .hand.minute {
+        width: 8px;
+        height: 150px;
+        background: linear-gradient(180deg, #00eaff 60%, #1e3c72 100%);
+        z-index: 4;
+      }
+      .hand.second {
+        width: 4px;
+        height: 180px;
+        background: linear-gradient(180deg, #00f0ff 80%, #fff 100%);
+        box-shadow: 0 0 30px 8px #00f0ff88;
+        z-index: 5;
+      }
+      .number {
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        text-align: center;
+        line-height: 40px;
+        color: #00f0ff;
+        font-size: 2rem;
+        font-family: "Orbitron", "Segoe UI", monospace;
+        font-weight: bold;
+        text-shadow: 0 0 12px #00f0ff, 0 0 2px #fff;
+        pointer-events: none;
+        user-select: none;
+      }
+      /* Neon glow for tick marks */
+      .tick {
+        position: absolute;
+        width: 6px;
+        height: 24px;
+        background: #00f0ff;
+        border-radius: 3px;
+        box-shadow: 0 0 12px 4px #00f0ff88;
+        left: 50%;
+        top: 50%;
+        transform-origin: center bottom;
+      }
+    </style>
+    <link
+      href="https://fonts.googleapis.com/css?family=Orbitron:700"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="clock" id="clock">
+      <div class="center-dot"></div>
+      <div class="hand hour" id="hourHand"></div>
+      <div class="hand minute" id="minuteHand"></div>
+      <div class="hand second" id="secondHand"></div>
+      <!-- Numbers (will be added by JS) -->
+      <!-- Tick marks -->
+      <script>
+        // Draw tick marks
+        const clock = document.getElementById("clock");
+        for (let i = 0; i < 60; i++) {
+          const tick = document.createElement("div");
+          tick.className = "tick";
+          tick.style.transform = `translate(-50%, -100%) rotate(${i * 6}deg)`;
+          tick.style.height = i % 5 === 0 ? "32px" : "16px";
+          tick.style.background = i % 5 === 0 ? "#00f0ff" : "#00eaff";
+          tick.style.opacity = i % 5 === 0 ? "1" : "0.7";
+          clock.appendChild(tick);
+        }
+
+        // Draw numbers dynamically
+        const clockRadius = 200; // half of 400px
+        const numberRadius = 160; // distance from center to number
+        for (let n = 1; n <= 12; n++) {
+          const angle = ((n - 3) * (Math.PI * 2)) / 12; // -3 to start at top
+          const x = clockRadius + numberRadius * Math.cos(angle) - 20; // 20 = half number width
+          const y = clockRadius + numberRadius * Math.sin(angle) - 20; // 20 = half number height
+          const numDiv = document.createElement("div");
+          numDiv.className = "number";
+          numDiv.style.left = `${x}px`;
+          numDiv.style.top = `${y}px`;
+          numDiv.textContent = n;
+          clock.appendChild(numDiv);
+        }
+      </script>
+    </div>
+    <script>
+      function updateClock() {
+        const now = new Date();
+        const hour = now.getHours() % 12;
+        const minute = now.getMinutes();
+        const second = now.getSeconds();
+        const ms = now.getMilliseconds();
+
+        const hourDeg = (hour + minute / 60) * 30;
+        const minuteDeg = (minute + second / 60) * 6;
+        const secondDeg = (second + ms / 1000) * 6;
+
+        document.getElementById(
+          "hourHand"
+        ).style.transform = `translate(-50%, 0) rotate(${hourDeg}deg)`;
+        document.getElementById(
+          "minuteHand"
+        ).style.transform = `translate(-50%, 0) rotate(${minuteDeg}deg)`;
+        document.getElementById(
+          "secondHand"
+        ).style.transform = `translate(-50%, 0) rotate(${secondDeg}deg)`;
+        requestAnimationFrame(updateClock);
+      }
+      updateClock();
+    </script>
+  </body>
+</html>
